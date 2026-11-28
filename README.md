@@ -47,3 +47,7 @@ The root `.gitignore` includes complete Linux, Windows and macOS Global template
 ## Play online
 
 [Play on GitHub Pages](https://intrepion.github.io/kata-inspired-by-order-of-the-sinking-star-codex-dot/). Return to the [Kata Arcade](https://intrepion.github.io/).
+
+## TypeScript source
+
+Run `npm ci`, `npm run typecheck`, `npm run build`, and `npm test` when editing the game. Commit the emitted JavaScript alongside the sources in `src/`; the static Pages entry uses that JavaScript directly.
