@@ -16,3 +16,9 @@ jobs:
       - run: git diff --exit-code -- src/app.js src/engine.js src/levels.js src/session.js
       - run: npm run check
       - run: npm test
+      - name: Report authored coverage
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          npm ci --prefix .github/coverage --ignore-scripts
+          node .github/coverage/run.mjs
