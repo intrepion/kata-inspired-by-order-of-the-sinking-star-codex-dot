@@ -18,6 +18,7 @@ try{
  if(!shipped.length)throw Error('No gameplay tests');
  run('--import','./'+tool+'/loader.mjs','--test',...shipped);
  run('--import','./'+tool+'/loader.mjs',join(tool,'app-check.mjs'));
+ for(const mode of ['absent','non-array'])run('--import','./'+tool+'/loader.mjs',join(tool,'app-check.mjs'),mode);
  run(join(tool,'server-check.mjs'));
  run(join(tool,'report.mjs'),raw,join(stage,'report.json'));
 } finally {fs.rmSync(stage,{recursive:true,force:true});}
