@@ -16,11 +16,25 @@ function dom(saved='[]'){
  const key=(key,target)=>{const e=Object.assign(new Event('keydown',{cancelable:true}),{key});if(target)Object.defineProperty(e,'target',{value:target});window.dispatchEvent(e);return e;};
  return {get,key,writes};
 }
-const f=dom('[99,"1",-1,1.5,1]');
+const f=dom(process.argv[2]==='absent' ? null :
+  process.argv[2]==='non-array' ? '{"completed":[0]}' : '[99,"1",-1,1.5,1]');
 await import('../../src/app.js');
 const {get,key,writes}=f;
 assert.equal(get('levels').children[0].attrs['aria-current'],'step');
+if(process.argv[2]){
+ assert.ok(get('levels').children.every(button=>!button.innerHTML.includes('✓')));
+ assert.deepEqual(writes,[]);
+ console.log('unusable saved progress falls back to an uncompleted passage list');
+ process.exit(0);
+}
+assert.match(get('levels').children[1].innerHTML,/✓/);
+assert.equal(get('levels').children.filter(button=>button.innerHTML.includes('✓')).length,1);
 assert.equal(get('undo').disabled,true);
+assert.equal(key('z').defaultPrevented,true);
+assert.equal(get('moves').textContent,'0');
+assert.equal(key('3').defaultPrevented,true);
+assert.equal(get('heroes').children[0].attrs['aria-pressed'],'true');
+assert.equal(key('Tab',get('hint')).defaultPrevented,false);
 get('hint').click();assert.ok(get('status').textContent.length>12);
 assert.equal(key('D',Object.assign(get('editor'),{input:true})).defaultPrevented,false);
 assert.equal(get('moves').textContent,'0');
@@ -45,6 +59,20 @@ for(let i=0;i<solutions.length;i++){
 }
 assert.equal(get('levels').children[0].attrs['aria-current'],'step');
 assert.equal(writes.at(-1)[1].length,solutions.length);
+get('levels').children.at(-1).click();
+key('ArrowRight');
+key('ArrowRight');
+assert.match(get('status').textContent,/watcher caught/i);
+const caughtMoves=get('moves').textContent;
+assert.equal(caughtMoves,'2');
+key('ArrowUp');
+assert.equal(get('moves').textContent,caughtMoves);
+assert.match(get('status').textContent,/watcher caught/i);
+get('undo').click();
+assert.equal(get('moves').textContent,'1');
+key('ArrowUp');
+assert.equal(get('moves').textContent,'2');
+assert.equal(get('status').textContent,'');
 key('R');assert.equal(get('moves').textContent,'0');assert.equal(get('completion').hidden,true);
 console.log('actual puzzle inputs, all solutions, undo/hint, hero selection, progression and revisit verified');
 

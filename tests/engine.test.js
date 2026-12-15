@@ -15,3 +15,13 @@ test('a watcher blocks its tile and sees every hero after a swap',()=>{
  const l={map:['########','#......#','#......#','#......#','########'],heroes:[{role:'seer',pos:[1,1]},{role:'warden',pos:[5,1]}],crystals:[],sentinels:[[1,2]],exits:[[5,1],[1,1]]};
  const s=createState(l);assert.equal(step(l,s,'down'),s);const moved=step(l,s,'right');assert.equal(moved.fallen,true);assert.equal(won(l,moved),false);
 });
+
+test('invalid directions and moves after watcher capture leave state untouched', () => {
+  const watcher = levels.at(-1);
+  const initial = createState(watcher);
+  assert.equal(step(watcher, initial, 'diagonal'), initial);
+  const approached = step(watcher, initial, 'right');
+  const captured = step(watcher, approached, 'right');
+  assert.equal(captured.fallen, true);
+  assert.equal(step(watcher, captured, 'up'), captured);
+});
